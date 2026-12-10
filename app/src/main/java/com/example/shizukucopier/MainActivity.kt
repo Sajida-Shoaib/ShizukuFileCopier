@@ -193,13 +193,13 @@ class MainActivity : AppCompatActivity() {
     private fun listPath(path: String): Pair<List<FileItem>, String?> {
         var detail = ""
         var waited = 0
-        while (ServiceBridge.service == null && ServiceBridge.canBind() && waited < 8000) {
+        while (ServiceBridge.service == null && ServiceBridge.canBind() && waited < 14000) {
             Thread.sleep(100)
             waited += 100
         }
         val svc = ServiceBridge.service
         if (svc == null) {
-            detail = "Shizuku service is not connected. " + ServiceBridge.lastError
+            detail = ServiceBridge.diagnostics()
         }
         if (svc != null) {
             try {
@@ -221,7 +221,7 @@ class MainActivity : AppCompatActivity() {
                 return Pair(out, null)
             } catch (e: Exception) {
                 // fall through to the direct method below
-                detail = "Shizuku service call failed: $e"
+                detail = "Shizuku service call failed: $e\n" + ServiceBridge.diagnostics()
             }
         }
         val files = File(path).listFiles()
