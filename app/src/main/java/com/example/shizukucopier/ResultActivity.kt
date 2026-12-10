@@ -23,6 +23,7 @@ class ResultActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ui = ActivityResultBinding.inflate(layoutInflater)
         setContentView(ui.root)
+        if (!Guard.check(this)) return
         setSupportActionBar(ui.toolbar)
         supportActionBar?.setTitle(R.string.result_title)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -57,7 +58,7 @@ class ResultActivity : AppCompatActivity() {
                 val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                 val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                 dir.mkdirs()
-                val f = File(dir, "ShizukuCopier_log_$stamp.txt")
+                val f = File(dir, "PBC_Copier_log_$stamp.txt")
                 f.writeText(LogStore.fullLog(this))
                 Toast.makeText(this, getString(R.string.log_saved, f.path), Toast.LENGTH_LONG).show()
             } catch (e: Exception) {

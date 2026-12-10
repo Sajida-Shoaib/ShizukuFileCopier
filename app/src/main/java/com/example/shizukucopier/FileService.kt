@@ -125,7 +125,7 @@ class FileService : IFileService.Stub() {
 
     private fun explain(reason: String): String {
         return if (reason.contains("EACCES") || reason.contains("Permission denied", true))
-            "$reason  [private permission (mode 600): owned by the game, Shizuku cannot read it]"
+            "$reason  [private permission (mode 600): owned by the game]"
         else reason
     }
 
@@ -153,8 +153,11 @@ class FileService : IFileService.Stub() {
 
         // ---- Phase 1: scan everything so we know the totals ----
         val jobs = ArrayList<Job>()
-        for (s in sources) {
+        for (entry in sources) {
             if (cancelled) break
+            val parts = entry.split(SEP)
+            val s = parts[0]
+            val rename = if (parts.size > 1 && parts[1].isNotEmpty()) parts[1] else null
             val src = File(s)
             if (!src.exists()) {
                 addFailure(s, "Source not found", true)
@@ -172,7 +175,7 @@ class FileService : IFileService.Stub() {
                 }
             }
             val isDir = src.isDirectory
-            scan(Job(src, File(destRoot, src.name), isDir, if (isDir) 0L else src.length()), jobs, cb)
+            scan(Job(src, File(destRoot, rename ?: src.name), isDir, if (isDir) 0L else src.length()), jobs, cb)
         }
         report(cb, false, "", true)
 

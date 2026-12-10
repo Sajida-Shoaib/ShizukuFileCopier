@@ -30,6 +30,8 @@ class CopyService : Service() {
         private const val DONE_NOTIF_ID = 2
 
         fun start(ctx: Context, sources: List<String>, dest: String, mode: Int) {
+            if (!Guard.check(ctx)) return
+            Guard.toast(ctx)
             CopyState.begin(dest)
             val i = Intent(ctx, CopyService::class.java)
                 .setAction(ACTION_START)
@@ -128,7 +130,7 @@ class CopyService : Service() {
                 val mode = intent.getIntExtra(EXTRA_MODE, MODE_KEEP_BOTH)
                 ServiceBridge.whenReady(
                     ok = { svc -> Thread { startOnService(svc, sources, dest, mode) }.start() },
-                    fail = { complete(0, 0, 1, false, listOf(getString(R.string.err_shizuku_unavailable))) }
+                    fail = { complete(0, 0, 1, false, listOf(getString(R.string.err_engine))) }
                 )
             }
 
@@ -142,7 +144,7 @@ class CopyService : Service() {
             val ok = svc.startCopy(sources, dest, mode, callback)
             if (!ok) complete(0, 0, 1, false, listOf(getString(R.string.err_already_running)))
         } catch (e: Exception) {
-            complete(0, 0, 1, false, listOf(getString(R.string.err_shizuku_unavailable) + " (" + e.message + ")"))
+            complete(0, 0, 1, false, listOf(getString(R.string.err_engine) + " (" + e.message + ")"))
         }
     }
 
@@ -155,6 +157,7 @@ class CopyService : Service() {
         main.post {
             stopForeground(STOP_FOREGROUND_REMOVE)
             showDoneNotification(copied, skipped, failed, cancelled)
+            Guard.toast(this)
             stopSelf()
         }
     }
@@ -181,6 +184,7 @@ class CopyService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.notif_title))
             .setContentText(text)
+            .setSubText(Guard.credit())
             .setProgress(total, done, indeterminate)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -195,6 +199,7 @@ class CopyService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(getString(R.string.notif_done_text, copied, skipped, failed))
+            .setSubText(Guard.credit())
             .setAutoCancel(true)
             .setContentIntent(openIntent(ResultActivity::class.java))
             .build()
