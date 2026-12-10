@@ -1,5 +1,0 @@
--keep class com.example.shizukucopier.FileService { *; }
--keep class com.example.shizukucopier.IFileService { *; }
--keep class com.example.shizukucopier.IFileService$Stub { *; }
--keep class com.example.shizukucopier.IProgressCallback { *; }
--keep class com.example.shizukucopier.IProgressCallback$Stub { *; }
