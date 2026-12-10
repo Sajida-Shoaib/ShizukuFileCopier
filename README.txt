@@ -1,4 +1,4 @@
-PBC COPIER 4.7 - KOREA  (package: com.pubg.krmobile)
+PBC COPIER 4.7 - FLASH  (package: com.tencent.igfit)
 Credit: Telegram: @PIKAZOOARMY
 
 BUILD
@@ -6,8 +6,8 @@ BUILD
 2. Build > Build APK(s)  (debug ya release, dono install ho jati hain).
 
 HOW IT WORKS (No Shizuku needed)
-- COPY: game ka ProgramBinaryCache  ->  Download/#KOREA 4.7 PBC COPIER @PIKAZOOARMY/PBC
-- PASTE: Download/#KOREA 4.7 PBC COPIER @PIKAZOOARMY/PBC  ->  game ka ProgramBinaryCache
+- COPY: game ka ProgramBinaryCache  ->  Download/#FLASH 4.7 PBC COPIER @PIKAZOOARMY/PBC
+- PASTE: Download/#FLASH 4.7 PBC COPIER @PIKAZOOARMY/PBC  ->  game ka ProgramBinaryCache
 - "All files access" permission ek baar dena hota hai.
-- App game ke package name (com.pubg.krmobile) se chalti hai, is liye original game ke saath
+- App game ke package name (com.tencent.igfit) se chalti hai, is liye original game ke saath
   ek hi time par install nahi hoti.
