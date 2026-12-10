@@ -1,93 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shizuku File Copier</string>
+    <string name="header_title">PBC COPIER 4.7</string>
+    <string name="live_badge">\u25CF LIVE</string>
 
-    <!-- Setup screen -->
-    <string name="setup_title">Setup</string>
-    <string name="setup_intro">This app copies folders that Android hides from normal apps (like Android/data). It needs Shizuku to do that.</string>
-    <string name="status_shizuku_running">Shizuku: running</string>
-    <string name="status_shizuku_not_running">Shizuku: not running</string>
-    <string name="status_perm_granted">Shizuku permission: granted</string>
-    <string name="status_perm_not_granted">Shizuku permission: not granted</string>
-    <string name="status_storage_granted">Storage access: granted</string>
-    <string name="status_storage_not_granted">Storage access: not granted</string>
-    <string name="btn_grant_shizuku">Grant Shizuku permission</string>
-    <string name="btn_grant_storage">Grant storage access</string>
-    <string name="btn_open_shizuku">Open Shizuku app</string>
-    <string name="btn_continue_shizuku_only">Continue with Shizuku only</string>
-    <string name="setup_help">How to start Shizuku (no PC needed):\n1. Install the Shizuku app.\n2. Connect to Wi-Fi.\n3. Settings > Developer options > turn on Wireless debugging.\n4. In Wireless debugging tap Pair device with pairing code, then type the code in the Shizuku notification.\n5. Open Shizuku and tap Start (Wireless debugging).\n6. Come back here and tap Grant Shizuku permission.\n\nShizuku stops after a phone restart, so start it again each time.</string>
-    <string name="toast_start_shizuku">Shizuku is not running. Start it first.</string>
-    <string name="toast_shizuku_old">Your Shizuku version is too old. Update the Shizuku app.</string>
-    <string name="toast_already_granted">Permission is already granted.</string>
-    <string name="toast_shizuku_error">Shizuku error: %1$s</string>
-    <string name="shizuku_denied_title">Permission was denied</string>
-    <string name="shizuku_denied_msg">Open the Shizuku app, go to Authorized apps and turn this app on.</string>
-    <string name="shizuku_not_installed">Shizuku app is not installed. Opening the download page.</string>
-
-    <!-- File browser -->
-    <string name="hint_search">Search / filter</string>
-    <string name="chip_data">Android/data</string>
-    <string name="chip_obb">Android/obb</string>
-    <string name="chip_download">Download</string>
-    <string name="chip_documents">Documents</string>
-    <string name="chip_root">Internal storage</string>
-    <string name="cd_up">Go up one folder</string>
-    <string name="cd_refresh">Refresh</string>
-    <string name="btn_select_dest">Select destination</string>
-    <string name="btn_copy">Copy</string>
-    <string name="btn_use_folder">Use this folder</string>
-    <string name="btn_new_folder">New folder</string>
-    <string name="selected_count">%1$d selected</string>
-    <string name="dest_label">Destination: %1$s</string>
-    <string name="folder_label">Folder</string>
-    <string name="empty_folder">This folder is empty.</string>
-    <string name="err_cannot_read">Cannot read this folder.</string>
-    <string name="pick_title">Choose destination folder</string>
-    <string name="go_to_path_title">Go to path</string>
-    <string name="path_must_start">Path must start with /</string>
-    <string name="new_folder_title">New folder</string>
-    <string name="new_folder_hint">Folder name</string>
-    <string name="new_folder_bad">Please type a valid folder name.</string>
-    <string name="new_folder_failed">Could not create the folder.</string>
-
-    <!-- Menu -->
-    <string name="menu_select_all">Select all</string>
-    <string name="menu_clear">Clear selection</string>
-    <string name="menu_sort_name">Sort by name</string>
-    <string name="menu_sort_size">Sort by size</string>
-    <string name="menu_sort_date">Sort by date</string>
-    <string name="menu_settings">Settings</string>
-    <string name="menu_logs">View logs</string>
-    <string name="menu_about">About / Help</string>
-    <string name="about_title">About</string>
-    <string name="about_text">Shizuku File Copier is a personal backup tool. It uses Shizuku to read folders that normal apps cannot open, and copies them to a folder you choose.\n\nTips:\n- Tap a folder to open it. Tap the checkbox (or long-press) to select.\n- Pick a destination, then tap Copy.\n- You can leave the app while copying. A notification shows progress.\n- Files copied by Shizuku are owned by the shell user. Some file managers may not let you delete them; use the Android Files app or Shizuku-aware tools for that.\n\nNo ads, no internet permission, no tracking.</string>
-
-    <!-- Copy dialog -->
-    <string name="copy_title">Copy</string>
-    <string name="copy_summary">Copy %1$d item(s):\n%2$s\n\nTo:\n%3$s</string>
-    <string name="collision_title">If a file already exists:</string>
-    <string name="rb_overwrite">Overwrite</string>
-    <string name="rb_skip">Skip</string>
-    <string name="rb_keep">Keep both (rename)</string>
-    <string name="start">Start</string>
+    <string name="quick_copy">COPY PBC  (Game \u2192 Download)</string>
+    <string name="quick_paste">PASTE PBC  (Download \u2192 Game)</string>
+    <string name="quick_paste_ok">Paste</string>
+    <string name="btn_telegram">Join Telegram Channel</string>
+    <string name="btn_log">Last result / log</string>
+    <string name="quick_need_storage">Give \"All files access\" permission, then tap again.</string>
     <string name="copy_already_running">A copy is already running.</string>
+    <string name="quick_paths">Game PBC folder:\n%1$s\n\nCopy saves to:\n%2$s</string>
+    <string name="quick_paste_title">Paste into the game?</string>
+    <string name="quick_paste_msg">Close the game first.\n\nFrom: %1$s\nTo: %2$s\n\nExisting files are overwritten.</string>
+    <string name="quick_no_game_pbc">ProgramBinaryCache not found. Open the game once, then try again.\n%1$s</string>
+    <string name="quick_no_work_pbc">PBC folder not found. Copy first or put your PBC here:\n%1$s</string>
+    <string name="quick_note">Runs with the game\'s own user id, so Shizuku or root is not needed.</string>
 
-    <!-- Progress -->
-    <string name="progress_title">Copying</string>
+    <string name="progress_title">Copying PBC</string>
     <string name="btn_cancel">Cancel</string>
     <string name="files_progress">%1$,d / %2$,d files</string>
     <string name="scanning_found">Scanning folders... %1$,d files found</string>
+    <string name="scanning_short">Scanning...</string>
     <string name="bytes_progress">%1$s of %2$s</string>
     <string name="speed_label">%1$s/s</string>
+    <string name="eta_label">ETA %1$s</string>
+    <string name="dest_label">Destination: %1$s</string>
+
     <string name="notif_channel">Copy progress</string>
-    <string name="notif_title">Copying files</string>
+    <string name="notif_title">Copying PBC</string>
     <string name="notif_preparing">Preparing...</string>
     <string name="notif_scanning">Scanning... %1$,d files found</string>
     <string name="notif_done_text">%1$d copied, %2$d skipped, %3$d failed</string>
-    <string name="err_shizuku_unavailable">Shizuku is not available. Start Shizuku, grant permission and try again.</string>
-    <string name="err_already_running">A copy is already running in the Shizuku process.</string>
+    <string name="err_engine">Copy engine is not ready. Please try again.</string>
+    <string name="err_already_running">A copy is already running.</string>
 
-    <!-- Result -->
     <string name="result_title">Result / log</string>
     <string name="result_finished">Copy finished</string>
     <string name="result_cancelled">Copy cancelled</string>
@@ -99,33 +46,4 @@
     <string name="log_copied">Log copied</string>
     <string name="log_saved">Saved: %1$s</string>
     <string name="log_save_failed">Could not save: %1$s</string>
-
-    <!-- Settings -->
-    <string name="settings_title">Settings</string>
-    <string name="settings_dest">Default destination</string>
-    <string name="btn_change_dest">Change</string>
-    <string name="settings_mode">When a file already exists</string>
-
-    <!-- Quick PUBG PBC -->
-    <string name="menu_quick">PUBG ProgramBinaryCache</string>
-    <string name="quick_title">PBC Copy / Paste</string>
-    <string name="quick_browser">Open file browser (needs Shizuku)</string>
-    <string name="quick_need_storage">Give "All files access" permission, then tap again.</string>
-        <string name="quick_copy">Copy (game to Download)</string>
-    <string name="quick_paste">Paste (Download to game)</string>
-    <string name="quick_paths">App package: %1$s
-
-Game folder:
-%2$s
-
-Copy goes to:
-%3$s</string>
-    <string name="quick_paste_title">Paste into the game?</string>
-    <string name="quick_paste_msg">Close the game first.
-
-From: %1$s
-To: %2$s
-
-Existing files are overwritten.</string>
-    <string name="quick_note">This app uses the game\'s package name, so Android runs it with the game\'s own user id. That lets it read the game\'s private files. Shizuku is not needed for Copy / Paste.</string>
 </resources>

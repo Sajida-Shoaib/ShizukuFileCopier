@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ShizukuFileCopier"
+rootProject.name = "PBC_COPIER"
 include(":app")

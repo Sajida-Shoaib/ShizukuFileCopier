@@ -12,16 +12,20 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 90000
-        versionName = "4.7.0-copier"
+        versionName = "4.7.0"
+        buildConfigField("String", "VARIANT", "\"GLOBAL\"")
+        resValue("string", "app_name", "PBC COPIER GLOBAL 4.7")
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // personal tool: sign with the debug key so the release APK installs directly
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -37,6 +41,7 @@ android {
     buildFeatures {
         aidl = true
         viewBinding = true
+        buildConfig = true
     }
 }
 
@@ -47,7 +52,4 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("com.google.android.material:material:1.11.0")
-
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
 }
