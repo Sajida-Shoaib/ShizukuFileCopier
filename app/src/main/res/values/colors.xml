@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0B0F1A</color>
+    <color name="card">#141B2D</color>
+    <color name="card_stroke">#26304A</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9AA7C7</color>
+    <color name="accent">#00E5FF</color>
+    <color name="accent3">#FF4081</color>
+    <color name="telegram">#229ED9</color>
+    <color name="bar_track">#1E2740</color>
+    <color name="primary">#00E5FF</color>
+    <color name="on_primary">#00131A</color>
+    <color name="primary_container">#0B3B4A</color>
+    <color name="on_primary_container">#C8F6FF</color>
+    <color name="ok_green">#4CAF50</color>
+    <color name="bad_red">#EF5350</color>
+    <color name="ic_launcher_background">#1565C0</color>
+</resources>

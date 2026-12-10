@@ -1,0 +1,4 @@
+Put your two zip files in this folder before building:
+  resources.zip  -> used by "Add 4.7 Resources"
+  sav.zip        -> used by "Apply Smoother"
+Keep the exact names (small letters).

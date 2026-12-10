@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PikazooProject</string>
+    <string name="header_title">PIKAZOO PROJECT</string>
+    <string name="header_sub">PBC COPIER 4.7  \u2022  Shizuku</string>
+
+    <string name="shizuku_on">Shizuku: running</string>
+    <string name="shizuku_off">Shizuku: not running</string>
+
+    <string name="version_hint">Version</string>
+    <string name="btn_resources">Add 4.7 Resources</string>
+    <string name="btn_smoother">Apply Smoother</string>
+
+    <string name="paths_text">Add 4.7 Resources goes to:\n%1$s\n\nApply Smoother goes to:\n%2$s</string>
+
+    <string name="status_idle">Pick a version, then tap a button.</string>
+    <string name="status_working">Working: %1$s for %2$s ...</string>
+    <string name="status_progress">%1$,d files done\n%2$s</string>
+    <string name="status_done">Done. %1$,d files extracted to:\n%2$s</string>
+    <string name="status_failed">Failed. %1$,d files done, %2$,d failed.\n%3$s</string>
+
+    <string name="err_asset_missing">%1$s is not inside the app. Put it in app/src/main/assets/ and build again.</string>
+    <string name="err_shizuku_not_running">Shizuku is not running. Open the Shizuku app, start it, then try again.</string>
+    <string name="err_shizuku_old">This Shizuku version is too old. Update the Shizuku app.</string>
+    <string name="err_shizuku_denied">Shizuku permission was denied. Allow PikazooProject inside the Shizuku app, then try again.</string>
+    <string name="err_service">Shizuku service error: %1$s</string>
+    <string name="err_busy">A job is already running.</string>
+    <string name="err_lost">Shizuku connection was lost. The job may be incomplete, run it again.</string>
+    <string name="wait_finish">Please wait until it finishes.</string>
+</resources>

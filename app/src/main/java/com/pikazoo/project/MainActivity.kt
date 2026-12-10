@@ -1,0 +1,295 @@
+package com.pikazoo.project
+
+import android.content.ComponentName
+import android.content.ServiceConnection
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.view.View
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import com.pikazoo.project.databinding.ActivityMainBinding
+import rikka.shizuku.Shizuku
+
+/**
+ * PIKAZOO PROJECT 4.7
+ * 1) Dropdown: GLOBAL / KOREA / FLASH
+ * 2) Add 4.7 Resources: assets/resources.zip -> <game>/.../Saved   (with 1%..100% progress bar)
+ * 3) Apply Smoother:    assets/sav.zip       -> <game>/.../Saved/SaveGames
+ * File access is done by FileService inside the Shizuku process.
+ */
+class MainActivity : AppCompatActivity() {
+
+    private companion object {
+        const val REQ_SHIZUKU = 4701
+    }
+
+    private class Job(
+        val asset: String,
+        val destDir: String,
+        val requiredDir: String,
+        val label: String,
+        val withBar: Boolean
+    )
+
+    private lateinit var ui: ActivityMainBinding
+    private val main = Handler(Looper.getMainLooper())
+    private val versions = GameVersion.values()
+    private var selected: GameVersion = GameVersion.valueOf(BuildConfig.DEFAULT_VERSION)
+
+    private var service: IFileService? = null
+    private var bound = false
+    private var busy = false
+    private var currentJob: Job? = null
+    private var pending: ((IFileService) -> Unit)? = null
+
+    private val userServiceArgs = Shizuku.UserServiceArgs(
+        ComponentName(BuildConfig.APPLICATION_ID, FileService::class.java.name)
+    )
+        .daemon(false)
+        .processNameSuffix("filesvc")
+        .debuggable(BuildConfig.DEBUG)
+        .version(BuildConfig.VERSION_CODE)
+
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            if (binder != null && binder.pingBinder()) {
+                service = IFileService.Stub.asInterface(binder)
+                main.post { proceed() }
+            }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            service = null
+            bound = false
+            main.post { if (busy) abort(getString(R.string.err_lost)) }
+        }
+    }
+
+    private val callback = object : IProgressCallback.Stub() {
+        override fun onProgress(percent: Int, files: Int, current: String?) {
+            main.post { showProgress(percent, files, current.orEmpty()) }
+        }
+
+        override fun onFinished(ok: Boolean, files: Int, failed: Int, message: String?) {
+            main.post { showFinished(ok, files, failed, message.orEmpty()) }
+        }
+    }
+
+    private val onBinderReceived = Shizuku.OnBinderReceivedListener { main.post { renderShizuku() } }
+
+    private val onBinderDead = Shizuku.OnBinderDeadListener {
+        main.post {
+            service = null
+            bound = false
+            renderShizuku()
+            if (busy) abort(getString(R.string.err_lost))
+        }
+    }
+
+    private val onPermission = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+        if (requestCode == REQ_SHIZUKU) {
+            main.post {
+                if (grantResult == PackageManager.PERMISSION_GRANTED) proceed()
+                else abort(getString(R.string.err_shizuku_denied))
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ui = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(ui.root)
+
+        ui.actVersion.setSimpleItems(versions.map { it.name }.toTypedArray())
+        ui.actVersion.setText(selected.name, false)
+        ui.actVersion.setOnItemClickListener { _, _, position, _ ->
+            selected = versions[position]
+            renderPaths()
+        }
+
+        ui.btnResources.setOnClickListener {
+            val v = selected
+            begin(
+                Job(GameConfig.RESOURCES_ASSET, GamePaths.savedDir(v), GamePaths.packageDir(v), v.name, true)
+            )
+        }
+        ui.btnSmoother.setOnClickListener {
+            val v = selected
+            begin(
+                Job(GameConfig.SMOOTHER_ASSET, GamePaths.saveGamesDir(v), GamePaths.packageDir(v), v.name, false)
+            )
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (busy) {
+                    Toast.makeText(this@MainActivity, R.string.wait_finish, Toast.LENGTH_SHORT).show()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+
+        Shizuku.addBinderReceivedListenerSticky(onBinderReceived)
+        Shizuku.addBinderDeadListener(onBinderDead)
+        Shizuku.addRequestPermissionResultListener(onPermission)
+
+        ui.tvStatus.setText(R.string.status_idle)
+        renderPaths()
+        renderShizuku()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        renderShizuku()
+    }
+
+    override fun onDestroy() {
+        Shizuku.removeBinderReceivedListener(onBinderReceived)
+        Shizuku.removeBinderDeadListener(onBinderDead)
+        Shizuku.removeRequestPermissionResultListener(onPermission)
+        // While a job runs the Shizuku service stays bound so the job is not cut in half.
+        if (bound && !busy) {
+            try {
+                Shizuku.unbindUserService(userServiceArgs, connection, true)
+            } catch (e: Throwable) {
+            }
+        }
+        super.onDestroy()
+    }
+
+    // ---- job flow -------------------------------------------------------------------------
+
+    private fun hasAsset(name: String): Boolean =
+        try {
+            assets.list("")?.contains(name) == true
+        } catch (e: Exception) {
+            false
+        }
+
+    private fun begin(job: Job) {
+        if (busy) {
+            Toast.makeText(this, R.string.err_busy, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!hasAsset(job.asset)) {
+            ui.tvStatus.text = getString(R.string.err_asset_missing, job.asset)
+            return
+        }
+        busy = true
+        currentJob = job
+        setBusy(true)
+        if (job.withBar) {
+            ui.barGroup.visibility = View.VISIBLE
+            renderPercent(1)
+        }
+        ui.tvStatus.text = getString(R.string.status_working, job.asset, job.label)
+        pending = { svc -> launch(svc, job) }
+        proceed()
+    }
+
+    /** Moves the waiting job one step forward: Shizuku running -> permission -> bound service -> start. */
+    private fun proceed() {
+        val action = pending ?: return
+        try {
+            if (!Shizuku.pingBinder()) {
+                abort(getString(R.string.err_shizuku_not_running))
+                return
+            }
+            if (Shizuku.isPreV11()) {
+                abort(getString(R.string.err_shizuku_old))
+                return
+            }
+            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                if (Shizuku.shouldShowRequestPermissionRationale()) {
+                    abort(getString(R.string.err_shizuku_denied))
+                } else {
+                    Shizuku.requestPermission(REQ_SHIZUKU)
+                }
+                return
+            }
+            val svc = service
+            if (svc == null) {
+                if (!bound) {
+                    Shizuku.bindUserService(userServiceArgs, connection)
+                    bound = true
+                }
+                return
+            }
+            pending = null
+            action(svc)
+        } catch (t: Throwable) {
+            abort(getString(R.string.err_service, t.message ?: t.javaClass.simpleName))
+        }
+    }
+
+    private fun launch(svc: IFileService, job: Job) {
+        val accepted = svc.extractAsset(
+            applicationInfo.sourceDir, job.asset, job.destDir, job.requiredDir, callback
+        )
+        if (!accepted) abort(getString(R.string.err_busy))
+    }
+
+    private fun abort(message: String) {
+        pending = null
+        busy = false
+        currentJob = null
+        setBusy(false)
+        ui.tvStatus.text = message
+    }
+
+    // ---- results from the Shizuku process ------------------------------------------------
+
+    private fun showProgress(percent: Int, files: Int, current: String) {
+        if (!busy) return
+        if (currentJob?.withBar == true) renderPercent(percent.coerceIn(1, 100))
+        ui.tvStatus.text = getString(R.string.status_progress, files, current)
+    }
+
+    private fun showFinished(ok: Boolean, files: Int, failed: Int, message: String) {
+        if (!busy) return
+        val job = currentJob
+        busy = false
+        currentJob = null
+        setBusy(false)
+        if (ok && job?.withBar == true) renderPercent(100)
+        ui.tvStatus.text =
+            if (ok) getString(R.string.status_done, files, job?.destDir.orEmpty())
+            else getString(R.string.status_failed, files, failed, message)
+    }
+
+    // ---- UI helpers ------------------------------------------------------------------------
+
+    private fun setBusy(b: Boolean) {
+        ui.btnResources.isEnabled = !b
+        ui.btnSmoother.isEnabled = !b
+        ui.tilVersion.isEnabled = !b
+    }
+
+    private fun renderPercent(p: Int) {
+        ui.tvPercent.text = "$p%"
+        ui.bar.setIndeterminateMode(false)
+        ui.bar.setFraction(p / 100f)
+    }
+
+    private fun renderPaths() {
+        ui.tvPaths.text = getString(
+            R.string.paths_text, GamePaths.savedDir(selected), GamePaths.saveGamesDir(selected)
+        )
+    }
+
+    private fun renderShizuku() {
+        val on = try {
+            Shizuku.pingBinder()
+        } catch (e: Throwable) {
+            false
+        }
+        ui.tvShizuku.setText(if (on) R.string.shizuku_on else R.string.shizuku_off)
+        ui.tvShizuku.setTextColor(getColor(if (on) R.color.ok_green else R.color.bad_red))
+    }
+}
