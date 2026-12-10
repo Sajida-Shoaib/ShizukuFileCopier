@@ -8,13 +8,13 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.tencent.ig"
+        applicationId = "com.pubg.krmobile"
         minSdk = 26
         targetSdk = 34
         versionCode = 90000
         versionName = "4.7.0"
-        buildConfigField("String", "VARIANT", "\"GLOBAL\"")
-        resValue("string", "app_name", "PBC COPIER GLOBAL 4.7")
+        buildConfigField("String", "VARIANT", "\"KOREA\"")
+        resValue("string", "app_name", "PBC COPIER KOREA 4.7")
     }
 
     buildTypes {
