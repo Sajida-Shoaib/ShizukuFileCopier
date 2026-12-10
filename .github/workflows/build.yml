@@ -14,10 +14,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Optional shortcut: if you uploaded project.zip, unpack it into the repo first.
+      # If you uploaded project.zip: delete the old project files first,
+      # then unpack the new project into the repo root.
       - name: Unpack project.zip (only if it exists)
         run: |
           if [ -f project.zip ]; then
+            rm -rf app build.gradle.kts settings.gradle.kts gradle.properties README.txt
             unzip -o project.zip
             rm project.zip
             git config user.name "github-actions"
@@ -26,6 +28,12 @@ jobs:
             git commit -m "Unpack project.zip"
             git push
           fi
+
+      - name: Detect variant (GLOBAL / KOREA / FLASH)
+        id: v
+        run: |
+          V=$(grep -oP 'resValue\("string", "app_name", "PBC COPIER \K[A-Z]+' app/build.gradle.kts || echo APP)
+          echo "name=$V" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -44,5 +52,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShizukuFileCopier-debug-apk
+          name: PBC-COPIER-${{ steps.v.outputs.name }}-4.7-debug-apk
           path: app/build/outputs/apk/debug/*.apk
