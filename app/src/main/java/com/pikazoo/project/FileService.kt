@@ -27,6 +27,18 @@ class FileService() : IFileService.Stub() {
     @Suppress("UNUSED_PARAMETER")
     constructor(context: Context) : this()
 
+    init {
+        ServiceTrace.write(
+            "FileService created, pid=${android.os.Process.myPid()}, uid=${android.os.Process.myUid()}, " +
+                "sdk=${android.os.Build.VERSION.SDK_INT}"
+        )
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            ServiceTrace.writeError("Uncaught exception in ${t.name}", e)
+            previous?.uncaughtException(t, e)
+        }
+    }
+
     private class Outcome(val ok: Boolean, val files: Int, val failed: Int, val message: String)
 
     /** The zip itself could not be read (damaged), as opposed to one output file failing. */
@@ -69,6 +81,7 @@ class FileService() : IFileService.Stub() {
     private var reportWarned = false
 
     override fun destroy() {
+        ServiceTrace.write("destroy() called, exiting")
         exitProcess(0)
     }
 
@@ -79,8 +92,12 @@ class FileService() : IFileService.Stub() {
         requiredDir: String,
         callback: IProgressCallback
     ): Boolean {
+        ServiceTrace.write("extractAsset called: asset=$assetName dest=$destDir")
         synchronized(this) {
-            if (running) return false
+            if (running) {
+                ServiceTrace.write("extractAsset refused: a job is already running")
+                return false
+            }
             running = true
         }
         Thread {
@@ -89,15 +106,18 @@ class FileService() : IFileService.Stub() {
             val outcome = try {
                 extract(apkPath, assetName, destDir, requiredDir, callback)
             } catch (t: Throwable) {
+                ServiceTrace.writeError("extract threw", t)
                 Outcome(false, 0, 0, t.javaClass.simpleName + ": " + (t.message ?: ""))
             } finally {
                 running = false
             }
+            ServiceTrace.write("finished ok=${outcome.ok} files=${outcome.files} failed=${outcome.failed} msg=${outcome.message}")
             try {
                 callback.onFinished(outcome.ok, outcome.files, outcome.failed, outcome.message)
             } catch (e: Throwable) {
                 // The app is gone; nothing to report to.
                 Log.w(TAG, "onFinished could not reach the app", e)
+                ServiceTrace.writeError("onFinished could not reach the app", e)
             }
         }.start()
         return true
@@ -116,6 +136,7 @@ class FileService() : IFileService.Stub() {
             if (!reportWarned) {
                 reportWarned = true
                 Log.w(TAG, "onProgress could not reach the app", e)
+                ServiceTrace.writeError("onProgress could not reach the app", e)
             }
         }
     }
@@ -127,6 +148,7 @@ class FileService() : IFileService.Stub() {
         requiredDir: String,
         cb: IProgressCallback
     ): Outcome {
+        ServiceTrace.write("stage: checking game folder $requiredDir")
         report(cb, 1, 0, "Checking game folder ...")
         val dataRoot = File(GamePaths.DATA_ROOT).canonicalFile
         val dest = File(destDir).canonicalFile
@@ -151,11 +173,13 @@ class FileService() : IFileService.Stub() {
             if (notes.size < MAX_NOTES) notes.add(s)
         }
 
+        ServiceTrace.write("stage: opening $assetName in $apkPath")
         report(cb, 1, 0, "Opening $assetName ...")
         return ZipFile(apk).use { apkZip ->
             val entry = apkZip.getEntry("assets/$assetName")
                 ?: return fail("$assetName is not inside the app assets.")
             val total = entry.size
+            ServiceTrace.write("stage: zip entry found, size=$total")
             val counter = CountingInputStream(apkZip.getInputStream(entry))
             val buf = ByteArray(BUF)
             var current = ""

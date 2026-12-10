@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -11,6 +12,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import java.io.File
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.pikazoo.project.databinding.ActivityMainBinding
@@ -30,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         const val REQ_SHIZUKU = 4701
 
         /** Bump when FileService changes: Shizuku restarts a user service whose version differs. */
-        const val SERVICE_VERSION = 49
+        const val SERVICE_VERSION = 50
 
         const val PERMISSION_WAIT_MS = 60_000L
         const val BIND_WAIT_MS = 20_000L
@@ -66,12 +68,13 @@ class MainActivity : AppCompatActivity() {
         .debuggable(false)
         .version(SERVICE_VERSION)
 
-    private var watchdogMessage = ""
+    private var watchdogMessage: () -> String = { "" }
+    private var bindStartedAt = 0L
 
     /** Fires when a step of the job (permission, bind, start, progress) goes silent for too long. */
     private val watchdog = Runnable {
         if (busy) {
-            val message = watchdogMessage
+            val message = watchdogMessage()
             Log.w(TAG, "watchdog fired: $message")
             teardownService()
             abort(message)
@@ -259,7 +262,7 @@ class MainActivity : AppCompatActivity() {
                     abort(getString(R.string.err_shizuku_denied))
                 } else {
                     ui.tvStatus.setText(R.string.status_wait_permission)
-                    arm(PERMISSION_WAIT_MS, getString(R.string.err_perm_timeout))
+                    arm(PERMISSION_WAIT_MS) { getString(R.string.err_perm_timeout) + diagnostics() }
                     Shizuku.requestPermission(REQ_SHIZUKU)
                 }
                 return
@@ -268,7 +271,9 @@ class MainActivity : AppCompatActivity() {
             if (svc == null) {
                 if (!bound) {
                     ui.tvStatus.setText(R.string.status_connecting)
-                    arm(BIND_WAIT_MS, getString(R.string.err_bind_timeout))
+                    bindStartedAt = System.currentTimeMillis()
+                    ServiceTrace.clear()
+                    arm(BIND_WAIT_MS) { getString(R.string.err_bind_timeout) + diagnostics() }
                     Log.i(TAG, "binding Shizuku user service")
                     Shizuku.bindUserService(userServiceArgs, connection)
                     bound = true
@@ -277,7 +282,7 @@ class MainActivity : AppCompatActivity() {
             }
             pending = null
             ui.tvStatus.setText(R.string.status_starting)
-            arm(START_WAIT_MS, getString(R.string.err_no_reply))
+            arm(START_WAIT_MS) { getString(R.string.err_no_reply) + diagnostics() }
             action(svc)
         } catch (t: Throwable) {
             Log.w(TAG, "proceed failed", t)
@@ -297,6 +302,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Plain-text facts about this phone, Shizuku and the service log, appended to every timeout message. */
+    private fun diagnostics(): String {
+        val sb = StringBuilder("\n\n--- Diagnostics ---\n")
+        sb.append("Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}\n")
+        sb.append("App ${BuildConfig.VERSION_NAME}, service v$SERVICE_VERSION\n")
+        try {
+            val uid = Shizuku.getUid()
+            val kind = when (uid) {
+                0 -> "root"
+                2000 -> "adb"
+                else -> "other"
+            }
+            sb.append("Shizuku API ${Shizuku.getVersion()}, server uid $uid ($kind)\n")
+        } catch (e: Throwable) {
+            sb.append("Shizuku info failed: ${e.javaClass.simpleName} ${e.message ?: ""}\n")
+        }
+        val apk = File(applicationInfo.sourceDir)
+        sb.append("APK ${apk.length()} bytes, readable by app: ${apk.canRead()}\n")
+        sb.append("APK path ${apk.path}\n")
+        val lines = ServiceTrace.readSince(bindStartedAt)
+        if (lines.isEmpty()) {
+            sb.append("Service log: EMPTY. The Shizuku service class never ran (process did not start or could not load the class).")
+        } else {
+            sb.append("Service log:\n").append(lines.joinToString("\n"))
+        }
+        return sb.toString()
+    }
+
     /** Stops the Shizuku service process so the next try starts a fresh one. */
     private fun teardownService() {
         service = null
@@ -310,7 +343,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun arm(delayMs: Long, message: String) {
+    private fun arm(delayMs: Long, message: () -> String) {
         main.removeCallbacks(watchdog)
         watchdogMessage = message
         main.postDelayed(watchdog, delayMs)
@@ -330,7 +363,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showProgress(percent: Int, files: Int, current: String) {
         if (!busy) return
-        arm(STALL_WAIT_MS, getString(R.string.err_stall))
+        arm(STALL_WAIT_MS) { getString(R.string.err_stall) + diagnostics() }
         if (currentJob?.withBar == true) renderPercent(percent.coerceIn(1, 100))
         ui.tvStatus.text = getString(R.string.status_progress, files, current)
     }

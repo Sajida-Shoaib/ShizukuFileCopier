@@ -101,6 +101,7 @@ Neeche ek hi button hota hai jo pehli missing cheez ke liye kaam karta hai. Sett
 | The Shizuku service did not start within 20 seconds | Shizuku ko stop karke dobara start karo, phir button dabao |
 | The Shizuku service connected but never answered | Same: Shizuku restart karo, phir try karo |
 | No progress for 45 seconds | Storage full ya phone slow, free space check karke dobara try karo |
+| Timeout ke neeche `--- Diagnostics ---` | Us poore text ko long-press karke copy karo (ya screenshot lo) aur bhejo. `Service log` se pata chalta hai service kahan tak chali |
 
 ## 10. Pehli baar device par ye check karo
 
