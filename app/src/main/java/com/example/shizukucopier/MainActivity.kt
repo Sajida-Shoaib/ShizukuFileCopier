@@ -169,6 +169,7 @@ class MainActivity : AppCompatActivity() {
         ui.tvPath.text = p
         if (!pickMode) Prefs.setLastPath(this, p)
         val token = ++loadToken
+        ServiceBridge.bind()
         ui.progressLoading.visibility = View.VISIBLE
         ui.tvEmpty.visibility = View.GONE
         Thread {
@@ -190,12 +191,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun listPath(path: String): Pair<List<FileItem>, String?> {
+        var detail = ""
         var waited = 0
-        while (ServiceBridge.service == null && ServiceBridge.canBind() && waited < 3000) {
+        while (ServiceBridge.service == null && ServiceBridge.canBind() && waited < 8000) {
             Thread.sleep(100)
             waited += 100
         }
         val svc = ServiceBridge.service
+        if (svc == null) {
+            detail = "Shizuku service is not connected. " + ServiceBridge.lastError
+        }
         if (svc != null) {
             try {
                 val out = ArrayList<FileItem>()
@@ -216,10 +221,11 @@ class MainActivity : AppCompatActivity() {
                 return Pair(out, null)
             } catch (e: Exception) {
                 // fall through to the direct method below
+                detail = "Shizuku service call failed: $e"
             }
         }
         val files = File(path).listFiles()
-            ?: return Pair(emptyList(), getString(R.string.err_cannot_read))
+            ?: return Pair(emptyList(), getString(R.string.err_cannot_read) + "\n\n" + detail)
         val out = ArrayList<FileItem>()
         for (f in files) {
             val d = f.isDirectory

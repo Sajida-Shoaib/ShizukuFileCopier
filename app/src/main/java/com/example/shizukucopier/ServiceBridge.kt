@@ -19,7 +19,13 @@ object ServiceBridge {
 
     private class Waiter(val ok: (IFileService) -> Unit, val fail: () -> Unit)
 
+    /** Last problem seen while connecting. Shown on screen to help find what is wrong. */
+    @Volatile
+    var lastError = ""
+        private set
+
     private var binding = false
+    private var bindStarted = 0L
     private var pkg = ""
     private val main = Handler(Looper.getMainLooper())
     private val waiters = CopyOnWriteArrayList<Waiter>()
@@ -38,15 +44,19 @@ object ServiceBridge {
             if (binder != null && binder.pingBinder()) {
                 val s = IFileService.Stub.asInterface(binder)
                 service = s
+                lastError = ""
                 for (w in waiters.toList()) {
                     if (waiters.remove(w)) w.ok(s)
                 }
+            } else {
+                lastError = "Service connected but binder is dead"
             }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
             service = null
             binding = false
+            lastError = "Service disconnected (the Shizuku service process stopped)"
         }
     }
 
@@ -75,13 +85,27 @@ object ServiceBridge {
 
     /** Call on the main thread. Safe to call many times. */
     fun bind() {
-        if (service != null || binding) return
-        if (!canBind()) return
+        if (service != null) return
+        if (!canBind()) {
+            lastError = "Shizuku is not running or permission is missing"
+            return
+        }
+        if (binding) {
+            // A bind that never finishes: after 8 seconds throw it away and try again.
+            if (System.currentTimeMillis() - bindStarted < 8000L) return
+            try {
+                Shizuku.unbindUserService(args, connection, true)
+            } catch (t: Throwable) {
+            }
+            binding = false
+        }
         binding = true
+        bindStarted = System.currentTimeMillis()
         try {
             Shizuku.bindUserService(args, connection)
         } catch (t: Throwable) {
             binding = false
+            lastError = "bindUserService failed: $t"
         }
     }
 
