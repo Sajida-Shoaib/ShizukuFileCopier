@@ -63,6 +63,17 @@ Dhyan do:
 - APK debug key se sign hoti hai. GitHub har run par nayi debug key banata hai, to nayi build install karne se pehle purani PikazooProject uninstall karo.
 - Assets na ho to build phir bhi banta hai (Actions mein warning aati hai), par us button par app error dikhayega.
 
+## 7. Start screen (permission gate)
+
+App khulte hi pehle **Setup required** screen aati hai. Main screen tab tak nahi khulti jab tak ye chaaron ✓ na ho jayein:
+
+1. Shizuku is running
+2. Shizuku access for this app
+3. Storage access (Android 11+ par "All files access", us se purane par read/write)
+4. Notifications
+
+Neeche ek hi button hota hai jo pehli missing cheez ke liye kaam karta hai. Settings se wapas aate hi screen khud re-check karti hai.
+
 ## 7. Shizuku setup (phone par)
 
 1. Shizuku app install karo aur start karo (Wireless debugging ya root se).
@@ -109,4 +120,5 @@ Ye code mere paas compile ya run nahi hua, isliye ye 4 cheezein phone par dekhni
 | `FileService.kt` | Shizuku process ke andar extraction |
 | `IFileService.aidl`, `IProgressCallback.aidl` | App aur Shizuku process ke beech ka rasta |
 | `HeaderLineView.kt`, `FancyProgressView.kt` | Rainbow line aur animated progress bar |
+| `PermissionGateActivity.kt`, `Permissions.kt`, `activity_gate.xml` | Start screen jo permissions check karti hai |
 | `VARIANT.txt` | Dropdown ka default version |

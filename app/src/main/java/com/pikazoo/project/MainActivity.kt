@@ -1,6 +1,7 @@
 package com.pikazoo.project
 
 import android.content.ComponentName
+import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -29,7 +30,7 @@ class MainActivity : AppCompatActivity() {
         const val REQ_SHIZUKU = 4701
 
         /** Bump when FileService changes: Shizuku restarts a user service whose version differs. */
-        const val SERVICE_VERSION = 48
+        const val SERVICE_VERSION = 49
 
         const val PERMISSION_WAIT_MS = 60_000L
         const val BIND_WAIT_MS = 20_000L
@@ -53,6 +54,7 @@ class MainActivity : AppCompatActivity() {
     private var service: IFileService? = null
     private var bound = false
     private var busy = false
+    private var redirected = false
     private var currentJob: Job? = null
     private var pending: ((IFileService) -> Unit)? = null
 
@@ -131,6 +133,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (redirectToGate()) return
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
@@ -176,10 +179,25 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (redirected) return
+        if (!busy && redirectToGate()) return
         renderShizuku()
     }
 
+    /** The main screen never stays open without Shizuku, storage and notification access. */
+    private fun redirectToGate(): Boolean {
+        if (PermissionGate.allGranted(this)) return false
+        redirected = true
+        startActivity(Intent(this, PermissionGateActivity::class.java))
+        finish()
+        return true
+    }
+
     override fun onDestroy() {
+        if (redirected) {
+            super.onDestroy()
+            return
+        }
         main.removeCallbacks(watchdog)
         Shizuku.removeBinderReceivedListener(onBinderReceived)
         Shizuku.removeBinderDeadListener(onBinderDead)
@@ -304,6 +322,7 @@ class MainActivity : AppCompatActivity() {
         busy = false
         currentJob = null
         setBusy(false)
+        ui.barGroup.visibility = View.GONE
         ui.tvStatus.text = message
     }
 

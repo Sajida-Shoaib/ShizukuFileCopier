@@ -36,4 +36,24 @@
     <string name="err_no_reply">The Shizuku service connected but never answered within 20 seconds. Stop and start Shizuku again, then try again.</string>
     <string name="err_stall">No progress for 45 seconds, so the job was stopped. Check free storage, then try again.</string>
     <string name="err_busy_service">The Shizuku service was still stuck on an old job. It was restarted, tap the button again.</string>
+
+    <string name="gate_title">Setup required</string>
+    <string name="gate_sub">PikazooProject opens only after all four items below are allowed.</string>
+    <string name="gate_item_shizuku_running">Shizuku is running</string>
+    <string name="gate_item_shizuku_allowed">Shizuku access for this app</string>
+    <string name="gate_item_storage">Storage access (read and write)</string>
+    <string name="gate_item_notifications">Notifications</string>
+    <string name="gate_btn_open_shizuku">Open Shizuku</string>
+    <string name="gate_btn_shizuku_allow">Allow Shizuku access</string>
+    <string name="gate_btn_shizuku_apps">Open Shizuku to allow this app</string>
+    <string name="gate_btn_storage">Allow storage access</string>
+    <string name="gate_btn_notifications">Allow notifications</string>
+    <string name="gate_btn_notifications_settings">Open notification settings</string>
+    <string name="gate_help_shizuku_missing">The Shizuku app is not installed. Install Shizuku first, then come back here.</string>
+    <string name="gate_help_shizuku_off">Shizuku is not running.\n1. Tap the button to open Shizuku.\n2. Under Start via Wireless debugging, tap Pairing once if you never paired, then tap Start.\n3. Come back here. This screen updates by itself.</string>
+    <string name="gate_help_shizuku_allow">Shizuku is running, but this app is not allowed yet.\nTap the button and choose Allow in the popup. If no popup shows up, open the Shizuku app, tap Authorized apps and switch PikazooProject on.</string>
+    <string name="gate_help_storage_r">Android will open a settings page. Switch on Allow access to manage all files for PikazooProject, then press back.</string>
+    <string name="gate_help_storage_legacy">Tap Allow in the popup. If it does not show up, the button opens the app settings, where Storage must be allowed.</string>
+    <string name="gate_help_notifications">Tap Allow in the popup. If the popup does not show up, the button opens the notification settings, switch notifications on there.</string>
+    <string name="gate_all_ok">Everything is allowed. Opening the app ...</string>
 </resources>

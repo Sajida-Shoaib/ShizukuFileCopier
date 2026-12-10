@@ -1,5 +1,6 @@
 package com.pikazoo.project
 
+import android.content.Context
 import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
@@ -20,7 +21,11 @@ import kotlin.system.exitProcess
  * and extracts it as-is into the destination folder. Each file is written to a temp name
  * first and then moved over the target, so a stopped job never leaves a half-written file.
  */
-class FileService : IFileService.Stub() {
+class FileService() : IFileService.Stub() {
+
+    /** Some Shizuku versions start the service through this constructor. The Context is not needed. */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(context: Context) : this()
 
     private class Outcome(val ok: Boolean, val files: Int, val failed: Int, val message: String)
 
