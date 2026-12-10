@@ -33,6 +33,23 @@ object ServiceBridge {
     @Volatile
     private var userServiceUp = false
 
+    /** Local mode: copy inside this app's own process (no Shizuku). Used when the app has the game's package name. */
+    @Volatile
+    var localMode = false
+        private set
+
+    fun useLocal() {
+        localMode = true
+        service = FileService()
+    }
+
+    fun useShizuku() {
+        if (localMode) {
+            localMode = false
+            service = null
+        }
+    }
+
     @Volatile
     private var fallbackStarted = false
 
@@ -76,7 +93,7 @@ object ServiceBridge {
         pkg = context.packageName
         Shizuku.addBinderDeadListener {
             log("Shizuku binder died")
-            service = null
+            if (!localMode) service = null
             binding = false
             userServiceUp = false
         }

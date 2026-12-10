@@ -105,4 +105,27 @@
     <string name="settings_dest">Default destination</string>
     <string name="btn_change_dest">Change</string>
     <string name="settings_mode">When a file already exists</string>
+
+    <!-- Quick PUBG PBC -->
+    <string name="menu_quick">PUBG ProgramBinaryCache</string>
+    <string name="quick_title">PBC Copy / Paste</string>
+    <string name="quick_browser">Open file browser (needs Shizuku)</string>
+    <string name="quick_need_storage">Give "All files access" permission, then tap again.</string>
+        <string name="quick_copy">Copy (game to Download)</string>
+    <string name="quick_paste">Paste (Download to game)</string>
+    <string name="quick_paths">App package: %1$s
+
+Game folder:
+%2$s
+
+Copy goes to:
+%3$s</string>
+    <string name="quick_paste_title">Paste into the game?</string>
+    <string name="quick_paste_msg">Close the game first.
+
+From: %1$s
+To: %2$s
+
+Existing files are overwritten.</string>
+    <string name="quick_note">This app uses the game\'s package name, so Android runs it with the game\'s own user id. That lets it read the game\'s private files. Shizuku is not needed for Copy / Paste.</string>
 </resources>

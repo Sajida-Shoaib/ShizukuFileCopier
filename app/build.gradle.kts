@@ -8,11 +8,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.shizukucopier"
+        applicationId = "com.tencent.ig"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 90000
+        versionName = "4.7.0-copier"
     }
 
     buildTypes {

@@ -123,7 +123,14 @@ class FileService : IFileService.Stub() {
         return true
     }
 
-    private fun addFailure(path: String, reason: String, countAsFailure: Boolean) {
+    private fun explain(reason: String): String {
+        return if (reason.contains("EACCES") || reason.contains("Permission denied", true))
+            "$reason  [private permission (mode 600): owned by the game, Shizuku cannot read it]"
+        else reason
+    }
+
+    private fun addFailure(path: String, rawReason: String, countAsFailure: Boolean) {
+        val reason = explain(rawReason)
         if (countAsFailure) failureCount++
         synchronized(failures) {
             if (failures.size < MAX_FAILURES) {
