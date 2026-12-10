@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -24,7 +25,16 @@ import rikka.shizuku.Shizuku
 class MainActivity : AppCompatActivity() {
 
     private companion object {
+        const val TAG = "PikazooProject"
         const val REQ_SHIZUKU = 4701
+
+        /** Bump when FileService changes: Shizuku restarts a user service whose version differs. */
+        const val SERVICE_VERSION = 48
+
+        const val PERMISSION_WAIT_MS = 60_000L
+        const val BIND_WAIT_MS = 20_000L
+        const val START_WAIT_MS = 20_000L
+        const val STALL_WAIT_MS = 45_000L
     }
 
     private class Job(
@@ -51,14 +61,34 @@ class MainActivity : AppCompatActivity() {
     )
         .daemon(false)
         .processNameSuffix("filesvc")
-        .debuggable(BuildConfig.DEBUG)
-        .version(BuildConfig.VERSION_CODE)
+        .debuggable(false)
+        .version(SERVICE_VERSION)
+
+    private var watchdogMessage = ""
+
+    /** Fires when a step of the job (permission, bind, start, progress) goes silent for too long. */
+    private val watchdog = Runnable {
+        if (busy) {
+            val message = watchdogMessage
+            Log.w(TAG, "watchdog fired: $message")
+            teardownService()
+            abort(message)
+        }
+    }
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             if (binder != null && binder.pingBinder()) {
                 service = IFileService.Stub.asInterface(binder)
                 main.post { proceed() }
+            } else {
+                Log.w(TAG, "Shizuku gave a null or dead binder")
+                main.post {
+                    if (busy) {
+                        teardownService()
+                        abort(getString(R.string.err_service, "empty binder"))
+                    }
+                }
             }
         }
 
@@ -150,6 +180,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(watchdog)
         Shizuku.removeBinderReceivedListener(onBinderReceived)
         Shizuku.removeBinderDeadListener(onBinderDead)
         Shizuku.removeRequestPermissionResultListener(onPermission)
@@ -209,6 +240,8 @@ class MainActivity : AppCompatActivity() {
                 if (Shizuku.shouldShowRequestPermissionRationale()) {
                     abort(getString(R.string.err_shizuku_denied))
                 } else {
+                    ui.tvStatus.setText(R.string.status_wait_permission)
+                    arm(PERMISSION_WAIT_MS, getString(R.string.err_perm_timeout))
                     Shizuku.requestPermission(REQ_SHIZUKU)
                 }
                 return
@@ -216,14 +249,21 @@ class MainActivity : AppCompatActivity() {
             val svc = service
             if (svc == null) {
                 if (!bound) {
+                    ui.tvStatus.setText(R.string.status_connecting)
+                    arm(BIND_WAIT_MS, getString(R.string.err_bind_timeout))
+                    Log.i(TAG, "binding Shizuku user service")
                     Shizuku.bindUserService(userServiceArgs, connection)
                     bound = true
                 }
                 return
             }
             pending = null
+            ui.tvStatus.setText(R.string.status_starting)
+            arm(START_WAIT_MS, getString(R.string.err_no_reply))
             action(svc)
         } catch (t: Throwable) {
+            Log.w(TAG, "proceed failed", t)
+            teardownService()
             abort(getString(R.string.err_service, t.message ?: t.javaClass.simpleName))
         }
     }
@@ -232,10 +272,34 @@ class MainActivity : AppCompatActivity() {
         val accepted = svc.extractAsset(
             applicationInfo.sourceDir, job.asset, job.destDir, job.requiredDir, callback
         )
-        if (!accepted) abort(getString(R.string.err_busy))
+        if (!accepted) {
+            Log.w(TAG, "service refused the job (still busy)")
+            teardownService()
+            abort(getString(R.string.err_busy_service))
+        }
+    }
+
+    /** Stops the Shizuku service process so the next try starts a fresh one. */
+    private fun teardownService() {
+        service = null
+        if (bound) {
+            try {
+                Shizuku.unbindUserService(userServiceArgs, connection, true)
+            } catch (e: Throwable) {
+                Log.w(TAG, "unbind failed", e)
+            }
+            bound = false
+        }
+    }
+
+    private fun arm(delayMs: Long, message: String) {
+        main.removeCallbacks(watchdog)
+        watchdogMessage = message
+        main.postDelayed(watchdog, delayMs)
     }
 
     private fun abort(message: String) {
+        main.removeCallbacks(watchdog)
         pending = null
         busy = false
         currentJob = null
@@ -247,12 +311,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun showProgress(percent: Int, files: Int, current: String) {
         if (!busy) return
+        arm(STALL_WAIT_MS, getString(R.string.err_stall))
         if (currentJob?.withBar == true) renderPercent(percent.coerceIn(1, 100))
         ui.tvStatus.text = getString(R.string.status_progress, files, current)
     }
 
     private fun showFinished(ok: Boolean, files: Int, failed: Int, message: String) {
         if (!busy) return
+        main.removeCallbacks(watchdog)
         val job = currentJob
         busy = false
         currentJob = null

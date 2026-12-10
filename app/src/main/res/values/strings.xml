@@ -27,4 +27,13 @@
     <string name="err_busy">A job is already running.</string>
     <string name="err_lost">Shizuku connection was lost. The job may be incomplete, run it again.</string>
     <string name="wait_finish">Please wait until it finishes.</string>
+
+    <string name="status_wait_permission">Waiting for the Shizuku permission ...\nIf no popup shows up, open the Shizuku app, go to Authorized apps and allow PikazooProject.</string>
+    <string name="status_connecting">Connecting to the Shizuku service ...</string>
+    <string name="status_starting">Shizuku service connected. Starting the job ...</string>
+    <string name="err_perm_timeout">No answer to the Shizuku permission request after 60 seconds. Open the Shizuku app, go to Authorized apps, allow PikazooProject, then try again.</string>
+    <string name="err_bind_timeout">The Shizuku service did not start within 20 seconds. Stop and start Shizuku again, then try again.</string>
+    <string name="err_no_reply">The Shizuku service connected but never answered within 20 seconds. Stop and start Shizuku again, then try again.</string>
+    <string name="err_stall">No progress for 45 seconds, so the job was stopped. Check free storage, then try again.</string>
+    <string name="err_busy_service">The Shizuku service was still stuck on an old job. It was restarted, tap the button again.</string>
 </resources>

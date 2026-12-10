@@ -86,6 +86,10 @@ Dhyan do:
 | `<file>` is not inside the app | assets mein zip nahi thi, daal ke dobara build karo |
 | Game folder not found | Game install karke ek baar open karo, ya galat version chuna hai |
 | Failed ... N failed | Neeche status mein pehli galtiyan likhi hoti hain, wahi bhejo |
+| Waiting for the Shizuku permission ... (60 sec baad error) | Popup nahi aaya. Shizuku app > Authorized apps mein PikazooProject ko Allow karo |
+| The Shizuku service did not start within 20 seconds | Shizuku ko stop karke dobara start karo, phir button dabao |
+| The Shizuku service connected but never answered | Same: Shizuku restart karo, phir try karo |
+| No progress for 45 seconds | Storage full ya phone slow, free space check karke dobara try karo |
 
 ## 10. Pehli baar device par ye check karo
 

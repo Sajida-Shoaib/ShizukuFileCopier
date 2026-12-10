@@ -1,5 +1,6 @@
 package com.pikazoo.project
 
+import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.io.FilterInputStream
@@ -50,6 +51,7 @@ class FileService : IFileService.Stub() {
     }
 
     private companion object {
+        const val TAG = "PikazooSvc"
         const val BUF = 256 * 1024
         const val MAX_NOTES = 20
         const val TMP_SUFFIX = ".pz_tmp"
@@ -57,6 +59,9 @@ class FileService : IFileService.Stub() {
 
     @Volatile
     private var running = false
+
+    @Volatile
+    private var reportWarned = false
 
     override fun destroy() {
         exitProcess(0)
@@ -74,6 +79,8 @@ class FileService : IFileService.Stub() {
             running = true
         }
         Thread {
+            // First sign of life, before any file access, so the app can tell "service started" from "service stuck".
+            report(callback, 1, 0, "Service started")
             val outcome = try {
                 extract(apkPath, assetName, destDir, requiredDir, callback)
             } catch (t: Throwable) {
@@ -85,6 +92,7 @@ class FileService : IFileService.Stub() {
                 callback.onFinished(outcome.ok, outcome.files, outcome.failed, outcome.message)
             } catch (e: Throwable) {
                 // The app is gone; nothing to report to.
+                Log.w(TAG, "onFinished could not reach the app", e)
             }
         }.start()
         return true
@@ -100,6 +108,10 @@ class FileService : IFileService.Stub() {
             cb.onProgress(percent, files, current)
         } catch (e: Throwable) {
             // The app is gone; keep extracting.
+            if (!reportWarned) {
+                reportWarned = true
+                Log.w(TAG, "onProgress could not reach the app", e)
+            }
         }
     }
 
@@ -110,6 +122,7 @@ class FileService : IFileService.Stub() {
         requiredDir: String,
         cb: IProgressCallback
     ): Outcome {
+        report(cb, 1, 0, "Checking game folder ...")
         val dataRoot = File(GamePaths.DATA_ROOT).canonicalFile
         val dest = File(destDir).canonicalFile
         if (!isInside(dataRoot, dest) || dest.path == dataRoot.path) {
@@ -133,6 +146,7 @@ class FileService : IFileService.Stub() {
             if (notes.size < MAX_NOTES) notes.add(s)
         }
 
+        report(cb, 1, 0, "Opening $assetName ...")
         return ZipFile(apk).use { apkZip ->
             val entry = apkZip.getEntry("assets/$assetName")
                 ?: return fail("$assetName is not inside the app assets.")
